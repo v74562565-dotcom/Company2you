@@ -84,7 +84,7 @@ export default function Hero() {
             {/* Stats bar */}
             <div className="mt-10 pt-8 border-t border-gray-200/70 grid grid-cols-2 sm:grid-cols-4 gap-5">
               {[
-                { value: "£23/hr", label: "From per hour" },
+                { value: "£25/hr", label: "From per hour" },
                 { value: "7", label: "Services available" },
                 { value: "DBS", label: "Fully checked" },
                 { value: "2hr+", label: "Minimum visit" },
