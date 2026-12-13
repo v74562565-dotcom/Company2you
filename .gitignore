@@ -32,3 +32,14 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Cloudflare Workers and OpenNext
+/.open-next/
+/.wrangler/
+
+# Environment variables and secrets
+.dev.vars
+.dev.vars.*
+.env.*
+!.env.example
+!.dev.vars.example

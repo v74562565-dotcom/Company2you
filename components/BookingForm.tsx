@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, ChangeEvent, FormEvent } from "react";
+import { useState, useCallback, ChangeEvent, FormEvent } from "react";
+import Turnstile from "./Turnstile";
 
 interface FormData {
   name: string;
@@ -30,6 +31,11 @@ export default function BookingForm() {
     message: "",
   });
   const [status, setStatus] = useState<Status>("idle");
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const [turnstileReset, setTurnstileReset] = useState(0);
+  const handleToken = useCallback((token: string) => {
+    setTurnstileToken(token);
+  }, []);
 
   const handleChange = (
     e: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
@@ -39,12 +45,13 @@ export default function BookingForm() {
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    if (!turnstileToken || status === "loading") return;
     setStatus("loading");
     try {
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
+        body: JSON.stringify({ ...form, turnstileToken }),
       });
       if (res.ok) {
         setStatus("success");
@@ -62,6 +69,9 @@ export default function BookingForm() {
       }
     } catch {
       setStatus("error");
+    } finally {
+      setTurnstileToken("");
+      setTurnstileReset((previous) => previous + 1);
     }
   };
 
@@ -243,6 +253,7 @@ export default function BookingForm() {
                     <input
                       type="text"
                       name="name"
+                      maxLength={100}
                       required
                       value={form.name}
                       onChange={handleChange}
@@ -255,6 +266,7 @@ export default function BookingForm() {
                     <input
                       type="tel"
                       name="phone"
+                      maxLength={40}
                       required
                       value={form.phone}
                       onChange={handleChange}
@@ -270,6 +282,7 @@ export default function BookingForm() {
                     <input
                       type="email"
                       name="email"
+                      maxLength={254}
                       required
                       value={form.email}
                       onChange={handleChange}
@@ -282,6 +295,7 @@ export default function BookingForm() {
                     <input
                       type="text"
                       name="area"
+                      maxLength={150}
                       value={form.area}
                       onChange={handleChange}
                       placeholder="e.g. Rainford, Skelmersdale"
@@ -333,6 +347,7 @@ export default function BookingForm() {
                   </label>
                   <textarea
                     name="message"
+                      maxLength={3000}
                     value={form.message}
                     onChange={handleChange}
                     rows={4}
@@ -340,6 +355,11 @@ export default function BookingForm() {
                     className={`${inputClass} resize-none`}
                   />
                 </div>
+
+                <Turnstile
+                  key={turnstileReset}
+                  onToken={handleToken}
+                />
 
                 {status === "error" && (
                   <p className="text-red-500 text-sm bg-red-50 rounded-xl px-4 py-3">
@@ -354,7 +374,7 @@ export default function BookingForm() {
 
                 <button
                   type="submit"
-                  disabled={status === "loading"}
+                  disabled={status === "loading" || !turnstileToken}
                   className="w-full bg-[#1B3878] text-white font-semibold py-4 rounded-xl hover:bg-[#2a4a96] transition-all hover:shadow-lg disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2 text-sm"
                 >
                   {status === "loading" ? (
